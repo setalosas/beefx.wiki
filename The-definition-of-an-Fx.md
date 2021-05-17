@@ -58,7 +58,7 @@ onWaapiReady.then(waCtx => {
 ```
 ([On coding style]())
 
-On the screen the Biquad looks like this:
+On the playground ui the Biquad looks like this:
 
 ![](https://github.com/setalosas/beefx/blob/main/doc/biquad-s.png)
 
