@@ -151,7 +151,7 @@ The final part of the definition is the constructor. BeeFx will call this once f
 
 It just creates a BiquadFilter audio node and connects it (`fx.start` and `fx.output` are predefined in and ouit points for the Fx).
 
-And that's it. Our Fx is ready for use. See a basic example creating it:
+And that's it. Our Fx (Fx type or Fx class) is ready for use. See a basic code sample to use it:
 ```JavaScript
   const filter = BeeFX.newFx('fx_biquad') // we could define initial values here
   filter.setValue('frequency', 440)
