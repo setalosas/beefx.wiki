@@ -1,5 +1,5 @@
 In beeFx we use the following architecture:
-* There is a common base or infrastructure (no effects).
+* There is a common base or infrastructure (no specific effects defined here).
 * Effects can be added in separate files and they register themselves, something likes plugins work.
 
 Let's see a quite simple example for an effect file, the biquad filter:
@@ -107,7 +107,7 @@ This object is more of a class, this will be used by beeFx to construct instance
 The most important part of object is the def property. This hold the state properties of the effect. More exactly: it holds the state properties which we want beeFx to manage. These state properties can be displayed on the ui (if there is an ui), and values can be saved / restored or manipulated by beeFx.
 
 For each state property we can define quite a few parameters, like (note: this is not a reference, just an example):
-* min, max and default values of the property
+* min, max and `default values of the property
 * type of the property (this is float by default)
 * hints for the ui , like:
   * `subType: 'exp'` - this means that this value should be set with an exponential control (slider) on the ui
@@ -116,9 +116,9 @@ For each state property we can define quite a few parameters, like (note: this i
 When the beeFx playground ui renders a widget for our Fx instance, it will use these parameters. Given these parameters the rendering is automatic, no need to define a layout for the Fx, it will be constructed from the state parameters given with the given extra parameteres and in the same order.
 
 Apart from `def`, there are other properties here (and a lot more can be added as it can be seen in more complex effects):
-* name - the name of the effect for the ui - else it's generated automatically from the internal name (what we gave in the registering call)
-* midi - midi controller assignment for selected properties (it's a very rudimental experimential interface ATM)
-* graphs - description of the graphs we defined in the `def` section. (See ->)
+* `name` - the name of the effect for the ui - else it's generated automatically from the internal name (what we gave in the registering call)
+* `midi` - midi controller assignment for selected properties (it's a very rudimental experimential interface ATM)
+* `graphs` - description of the graphs we defined in the `def` section. (See ->)
 
 A complete reference of the object properties used for registration can be found (->).
 
@@ -133,3 +133,30 @@ The next section is the `setValue` method for the state properties:
     Q: _ => fx.int.biquad.Q.value = value
   }[key])
 ```
+
+If any state property is set - from external or internal callers - beeFx stores the new value - in theory we don't have to do anything with it. But of course state changes has consequences or side effects - and these methods are handling this.
+
+For example if the user changes the frequency value of the filter on the ui or with a direct call, beeFx will store the new value and will update the user interface. But we also need _actually_ set the frequency value of the BiquadFilter audio node - this is the method where it's happening.
+
+Note that we return a different setter function for each state property - sometimes these are just noops, sometimes we call a more complex internal logic. In the very simple case of the BiquadFilter we set them through universal methods exposed by beeFx (e.g. the `setAt` method will call `setTargetAt` methos of the Web Audio API, so trhe change will be gradual to avoid clicks and distortion.)
+
+The final part of the definition is the constructor. BeeFx will call this once for each Fx instance.
+
+```JavaScript
+  biquadFx.construct = (fx, pars, {int} = fx) => {
+    int.biquad = waCtx.createBiquadFilter()
+    connectArr(fx.start, int.biquad, fx.output)
+  }
+```
+
+It just creates a BiquadFilter audio node and connects it (`fx.start` and `fx.output` are predefined in and ouit points for the Fx).
+
+And that's it. Our Fx is ready for use. See a basic example creating it:
+```JavaScript
+  const filter = BeeFX.newFx('fx_biquad') // we could define initial values here
+  filter.setValue('frequency', 440)
+  anySourceNode.connect(filter)
+  filter.connect(anyDestNode)
+```
+
+See an example for a more complex filter here (->)
