@@ -73,7 +73,7 @@ onWaapiReady.then(waCtx => {
 
 First we import two functions from the beeFx 'infrastructure' (all beeFx core files are collected in the beeproxy-esm.js file for easier import).
 
-`onWaapiReady` is a promise we have to wait for before registering, this will resolve if there is a valid (not suspended) Web Audio state (so we don't have to worry about the Audio Context, it's ready when we start). We need this as we cannot call the base (`BeeFX()`) without the context. (But only the first call will use this context and create the beeFx core itself, later calls will get back this instance.)
+`onWaapiReady` is a promise we have to wait for before registering, this will resolve if there is a valid (not suspended) Web Audio state (so we don't have to worry about the Audio Context, it's ready when we start). We need this as we cannot call the base (`BeeFX()`) without the context. (Of course only the first call will use this context and create the beeFx core itself - later calls will get back this instance -, but we don't know whether our module is the first to call it.)
 
 From the beeFx core we can use different methods, the most important is the `registerFxType`, we will call this to let the beeFx know about us, but there are a few utilities too - like `connectArr`.
 
@@ -81,7 +81,7 @@ The `registerFxType('fx_biquad', biquadFx)` call only needs a name and an object
 
 This object is more of a class, this will be used by beeFx to construct instances of our effect. It can have a lot of properties for different puposes, in our case:
 
-```
+```JavaScript
   const biquadFx = {
     def: {
       filterType: {defVal: 'peaking', type: 'strings', subType: biquadOptions},
