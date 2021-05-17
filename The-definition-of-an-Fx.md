@@ -4,7 +4,7 @@ In beeFx we use the following architecture:
 
 Let's see a quite simple example for an effect file, the biquad filter:
 
-```
+```JavaScript
 import {BeeFX, onWaapiReady} from '../beeproxy-esm.js'
 
 onWaapiReady.then(waCtx => {
