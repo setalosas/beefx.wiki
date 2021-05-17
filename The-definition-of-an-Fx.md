@@ -64,7 +64,7 @@ On the screen the Biquad looks like this:
 
 Now let's see the source step by step:
 
-```
+```JavaScript
 import {BeeFX, onWaapiReady} from '../beeproxy-esm.js'
 
 onWaapiReady.then(waCtx => {
@@ -79,7 +79,7 @@ From the beeFx core we can use different methods, the most important is the `reg
 
 The `registerFxType('fx_biquad', biquadFx)` call only needs a name and an object describing our effect. The real task here is to create this object in this function.
 
-This object is more of a class, this will be used by beeFx to construct instances of our effect. It can have a lot of properties for different puposes, in our case:
+This object is more of a class, this will be used by beeFx to construct instances of our effect. It can have a lot of properties for different purposes, in our case it's like this:
 
 ```JavaScript
   const biquadFx = {
@@ -104,4 +104,32 @@ This object is more of a class, this will be used by beeFx to construct instance
     }
   }
 ```
+The most important part of object is the def property. This hold the state properties of the effect. More exactly: it holds the state properties which we want beeFx to manage. These state properties can be displayed on the ui (if there is an ui), and values can be saved / restored or manipulated by beeFx.
 
+For each state property we can define quite a few parameters, like (note: this is not a reference, just an example):
+* min, max and default values of the property
+* type of the property (this is float by default)
+* hints for the ui , like:
+  * `subType: 'exp'` - this means that this value should be set with an exponential control (slider) on the ui
+  * `unit: 'dB'` - this will be displayed on the ui control too
+
+When the beeFx playground ui renders a widget for our Fx instance, it will use these parameters. Given these parameters the rendering is automatic, no need to define a layout for the Fx, it will be constructed from the state parameters given with the given extra parameteres and in the same order.
+
+Apart from `def`, there are other properties here (and a lot more can be added as it can be seen in more complex effects):
+* name - the name of the effect for the ui - else it's generated automatically from the internal name (what we gave in the registering call)
+* midi - midi controller assignment for selected properties (it's a very rudimental experimential interface ATM)
+* graphs - description of the graphs we defined in the `def` section. (See ->)
+
+A complete reference of the object properties used for registration can be found (->).
+
+The next section is the `setValue` method for the state properties:
+
+```JavaScript
+  biquadFx.setValue = (fx, key, value) => ({
+    filterType: _ => fx.int.biquad.type = value,
+    frequency: _ => fx.setAt('biquad', 'frequency', value),
+    detune: _ => fx.setAt('biquad', 'detune', value),
+    gain: _ => fx.setAt('biquad', 'gain', value),
+    Q: _ => fx.int.biquad.Q.value = value
+  }[key])
+```
