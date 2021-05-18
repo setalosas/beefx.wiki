@@ -149,7 +149,7 @@ The final part of the definition is the constructor. BeeFx will call this once f
   }
 ```
 
-It just creates a BiquadFilter audio node and connects it. `fx.start` and `fx.output` are predefined in and ouit points (gains) managed by beeFx for every Fx. We used the `connectArr` method from `BeeFX()` which is a shortcut if we want to connect a sequence (array) of audio nodes.
+It just creates a BiquadFilter audio node and connects it. `fx.start` and `fx.output` are predefined in and out points (gains) managed by beeFx for every Fx. We used the `connectArr` method from `BeeFX()` which is a shortcut if we want to connect a sequence (array) of audio nodes.
 
 And that's it. Our Fx (Fx type or Fx class) is ready for use. See a basic code sample to use it:
 ```JavaScript
