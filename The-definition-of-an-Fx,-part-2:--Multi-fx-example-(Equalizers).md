@@ -74,14 +74,10 @@ onWaapiReady.then(waCtx => {
     }
     return eqFx
   }
-  registerFxType('fx_eq4',
-    createEqualizer({name: 'Equalizer (classic 4-band)', variant: 'classic', bands: 4}))
-  registerFxType('fx_eq6',
-    createEqualizer({name: 'Equalizer (classic 6-band)', variant: 'classic', bands: 6}))
-  registerFxType('fx_eq10',
-    createEqualizer({name: 'Equalizer (classic 10-band)', variant: 'classic', bands: 10}))
-  registerFxType('fx_eqb4',
-    createEqualizer({name: 'Equalizer (British 4-band)', variant: 'british', bands: 4}))
+  registerFxType('fx_eq4', createEqualizer({name: 'Equalizer (classic 4-band)', variant: 'classic', bands: 4}))
+  registerFxType('fx_eq6', createEqualizer({name: 'Equalizer (classic 6-band)', variant: 'classic', bands: 6}))
+  registerFxType('fx_eq10', createEqualizer({name: 'Equalizer (classic 10-band)', variant: 'classic', bands: 10}))
+  registerFxType('fx_eqb4', createEqualizer({name: 'Equalizer (British 4-band)', variant: 'british', bands: 4}))
 })
 ```
 
