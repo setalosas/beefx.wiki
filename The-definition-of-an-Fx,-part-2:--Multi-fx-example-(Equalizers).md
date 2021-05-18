@@ -2,7 +2,9 @@ Of course it's possible to define more than one Fx in a module. (Or split it int
 
 A typical case for effect definition when we want to register different versions of the same effect with small differences between them. Sometimes this differentiation can be done with the state properties, sometimes it is easier to make separate Fxs. For example we have 4-, 6- or 10-band equalizers, in this case we will define them as stand-alone components.
 
-In order to do this we can use factory-factoring functions (almost High Order Components). Let's see the source for the equalizers (we have for different ones of them, 4-, 6-, 10-band and British 4-band):
+![](https://github.com/setalosas/beefx/blob/main/doc/eq.png)
+
+In order to do this we can use factory-factoring functions (almost High Order Components). Let's see the source for the equalizers (we have four different ones, 4-, 6-, 10-band and British 4-band):
 
 ```JavaScript
 import {Corelib, BeeFX, onWaapiReady} from '../beeproxy-esm.js'
@@ -81,4 +83,4 @@ onWaapiReady.then(waCtx => {
 })
 ```
 
-![](https://github.com/setalosas/beefx/blob/main/doc/eq.png)
+
