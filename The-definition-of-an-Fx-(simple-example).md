@@ -138,7 +138,7 @@ If any state property is set - from external or internal callers - beeFx stores 
 
 For example if the user changes the frequency value of the filter on the ui or with a direct call, beeFx will store the new value and will update the user interface. But we also need _actually_ set the frequency value of the BiquadFilter audio node - this is the method where it's happening.
 
-Note that we return a different setter function for each state property - sometimes these are just noops, sometimes we call a more complex internal logic. In the very simple case of the BiquadFilter we set them through universal methods exposed by beeFx (e.g. the `setAt` method will call `setTargetAt` methos of the Web Audio API, so trhe change will be gradual to avoid clicks and distortion.)
+Note that we return a different setter function for each state property - sometimes these are just noops, sometimes we call a more complex internal logic. In the very simple case of the BiquadFilter we set them through universal methods exposed by beeFx (e.g. the `setAt` method will call `setTargetAt` method of the Web Audio API, so the change will be gradual to avoid clicks and distortion.)
 
 The final part of the definition is the constructor. BeeFx will call this once for each Fx instance.
 
@@ -149,11 +149,11 @@ The final part of the definition is the constructor. BeeFx will call this once f
   }
 ```
 
-It just creates a BiquadFilter audio node and connects it (`fx.start` and `fx.output` are predefined in and ouit points for the Fx).
+It just creates a BiquadFilter audio node and connects it (`fx.start` and `fx.output` are predefined in and ouit points for the Fx). We used the `connectArr` method from `BeeFX()` which is a shortcut if we want to connect a sequence (array) of audio nodes.
 
 And that's it. Our Fx (Fx type or Fx class) is ready for use. See a basic code sample to use it:
 ```JavaScript
-  const filter = BeeFX.newFx('fx_biquad') // we could define initial values here
+  const filter = BeeFX.newFx('fx_biquad') // we could define initial values here in the second argument
   filter.setValue('frequency', 440)
   anySourceNode.connect(filter)
   filter.connect(anyDestNode)
