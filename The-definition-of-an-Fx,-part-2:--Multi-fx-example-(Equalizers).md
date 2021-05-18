@@ -2,7 +2,7 @@ Of course it's possible to define more than one Fx in a module. (Or split it int
 
 A typical case for effect definition when we want to register different versions of the same effect with small differences between them. Sometimes this differentiation can be done with the state properties, sometimes it is easier to make separate Fxs. For example we have 4-, 6- or 10-band equalizers, in this case we will define them as stand-alone components.
 
-In order to do this we can use factory-factoring functions (almost High Order Components). Let's see the source for the equalizetors (we have for different ones of them, 4-, 6-, 10-band and British 4-band):
+In order to do this we can use factory-factoring functions (almost High Order Components). Let's see the source for the equalizers (we have for different ones of them, 4-, 6-, 10-band and British 4-band):
 
 ```JavaScript
 import {Corelib, BeeFX, onWaapiReady} from '../beeproxy-esm.js'
@@ -10,9 +10,7 @@ import {Corelib, BeeFX, onWaapiReady} from '../beeproxy-esm.js'
 const {nop, getIncArray} = Corelib
 
 onWaapiReady.then(waCtx => {
-  const {registerFxType} = BeeFX(waCtx)
-  
-  const eqPresetNames = [['flat', 'flat']] //: not yet
+  const {registerFxType, connectArr} = BeeFX(waCtx)
   
   const createEqualizer = ({name, variant, bands}) => { //8#482 ------equalizer type factory ------
     const eqFx = {
@@ -50,13 +48,11 @@ onWaapiReady.then(waCtx => {
       magCurveColor: `hsl(${getColor(ix / bands, 90, 55)})`
     }))
     
-    //: That array extraction is confusing.
-    
     eqFx.setValue = (fx, key, varr, {int} = fx, [ix = -1, value] = varr.map ? varr : []) => ({
       preset: nop, //: fx.setValueArray!
-      gain: _ => ix !== -1 && fx.setAt('bandNode' + ix, 'gain', value),
-      detune: _ => ix !== -1 && fx.setAt('bandNode' + ix, 'detune', value),
-      Q: _ => ix !== -1 && (int['bandNode' + ix].Q.value = value)
+      gain: _ => ix !== -1 && fx.setAt(int.bandNodes[ix], 'gain', value),
+      detune: _ => ix !== -1 && fx.setAt(int.bandNodes[ix], 'detune', value),
+      Q: _ => ix !== -1 && (int.bandNodes[ix].Q.value = value)
     }[key])
     
     const bandTable = {
@@ -66,17 +62,15 @@ onWaapiReady.then(waCtx => {
       classic10: {Q: 2.5, freqs: [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]}
     }
     eqFx.construct = (fx, pars, {int} = fx) => {
-      let prevNode = fx.start
+      int.bandNodes = []
       for (let i = 0; i < bands; i++) {
         const bandNode = waCtx.createBiquadFilter()
         bandNode.frequency.value = bandTable[variant + bands].freqs[i] 
         bandNode.type = 'peaking'
         bandNode.Q.value = bandTable[variant + bands].Q
-        prevNode.connect(bandNode)
-        prevNode = bandNode
-        int['bandNode' + i] = bandNode 
+        int['bandNode' + i] = int.bandNodes[i] = bandNode
       }
-      prevNode.connect(fx.output) 
+      connectArr(fx.start, ...int.bandNodes, fx.output)
     }
     return eqFx
   }
@@ -90,3 +84,5 @@ onWaapiReady.then(waCtx => {
     createEqualizer({name: 'Equalizer (British 4-band)', variant: 'british', bands: 4}))
 })
 ```
+
+![](https://github.com/setalosas/beefx/blob/main/doc/eq.png)
