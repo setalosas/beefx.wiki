@@ -113,7 +113,7 @@ For each state property we can define quite a few parameters, like (note: this i
   * `subType: 'exp'` - this means that this value should be set with an exponential control (slider) on the ui
   * `unit: 'dB'` - this will be displayed on the ui control too
 
-When the beeFx playground ui renders a widget for our Fx instance, it will use these parameters. Given these parameters the rendering is automatic, no need to define a layout for the Fx, it will be constructed from the state parameters given with the given extra parameteres and in the same order.
+When the beeFx playground ui renders a widget for our Fx instance, it will use these parameters. Given these parameters the rendering is automatic, no need to define a layout for the Fx, it will be constructed from the state properties defined with the help of the optional extra parameteres - and in the same order.
 
 Apart from `def`, there are other properties here (and a lot more can be added as it can be seen in more complex effects):
 * `name` - the name of the effect for the ui - else it's generated automatically from the internal name (what we gave in the registering call)
