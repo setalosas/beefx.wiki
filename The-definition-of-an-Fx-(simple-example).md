@@ -1,6 +1,6 @@
 In beeFx we use the following architecture:
 * There is a common base or infrastructure (no specific effects defined here).
-* Effects can be added in separate files and they register themselves, something likes plugins work.
+* Effects can be added in separate files and they register themselves, something like plugins work.
 
 Let's see a quite simple example for an effect file, the biquad filter:
 
