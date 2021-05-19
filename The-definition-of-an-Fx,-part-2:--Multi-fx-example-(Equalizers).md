@@ -105,7 +105,7 @@ There are many cases when an effect or filter has an array of parameters. Coeffi
 
 Note: under the hood there _will_ be state props called gain[0] etc. sreated. Lets have a look at the def object in DevTools:
 
-![](https://github.com/setalosas/beefx/blob/main/doc/eq.png)
+![](https://github.com/setalosas/beefx/blob/main/doc/defeq.png)
 
 There are properties here that we definitely didn't define. However, when we register our Fx, BeeFX will 'compile' or transform it, at this point it will generate a stand-alone property for each array item.
  
