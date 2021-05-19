@@ -74,11 +74,11 @@ onWaapiReady.then(waCtx => {
 })
 ```
 
-The last four lines are the key: we call registerFxType four times with four names, but we pass each time a bit different Fx class returned by the createEqualizer function.
+The last four lines are the key: we call registerFxType four times with four names, but we pass each time a bit different Fx class returned by the `createEqualizer` function.
 
 ### The definition object
 
-We populate the definition object according the variant parameter we got. That means we will have different band counts and also different parameters for the British one:
+We populate the definition object according the variant parameter we got in the `createEqualizer` function. That means we will have different band counts and also different parameters for the British one:
 
 ```JavaScript
  const createEqualizer = ({name, variant, bands}) => { //8#482 ---- equalizer type factory ----
@@ -101,7 +101,7 @@ We populate the definition object according the variant parameter we got. That m
 ```
 Note that we have special state property types here: arrays.
 
-There are many cases when an effect or filter has an array of parameters. Coefficients for IIR filters, cosine & sine terms for wavetable or as in our case: frequencies for an equalizator. As we don't want to define a property for each element for the array, we use a shortcut: the `arrayIx: [0, n]` property in the state. 
+There are many cases when an effect or filter has an array of parameters. Coefficients for IIR filters, cosine & sine terms for wavetable or as in our case: frequencies for an equalizer. As we don't want to define a property for each element for the array, we use a shortcut: the `arrayIx: [0, n]` property in the state. 
 
 Note: under the hood there _will_ be state props called gain[0] etc. sreated. Lets have a look at the def object in DevTools:
 
