@@ -1,68 +1,59 @@
 Of course it's possible to define more than one Fx in a module. (Or split it into multiple ones.) What defines an Fx is the call to registerFxType call no matter of the structure of the modules.
 
-A typical case for effect definition when we want to register different versions of the same effect with small differences between them. Sometimes this differentiation can be done with the state properties, sometimes it is easier to make separate Fxs. For example we have 4-, 6- or 10-band equalizers, in this case we will define them as stand-alone components.
+A typical case for effect definition when we want to register different versions of the same effect with small differences between them. Sometimes this differentiation can be done with the state properties, sometimes it is easier to make separate Fxs. For example we have 4-, 6-, 10-band or British equalizers, in this case we will define them as stand-alone components for the user interface although we want to manage them in one place in the code.
 
 ![](https://github.com/setalosas/beefx/blob/main/doc/eq.png)
 
-In order to do this we can use factory-factoring functions (almost High Order Components). Let's see the source for the equalizers (we have four different ones, 4-, 6-, 10-band and British 4-band):
+In order to do this we can use factory-factoring functions (almost High Order Components). Let's see the source for the equalizers (it's quite concise regarding that we have four different components with graphs here):
 
 ```JavaScript
-import {Corelib, BeeFX, onWaapiReady} from '../beeproxy-esm.js'
-
-const {nop, getIncArray} = Corelib
-
 onWaapiReady.then(waCtx => {
   const {registerFxType, connectArr} = BeeFX(waCtx)
-  
-  const createEqualizer = ({name, variant, bands}) => { //8#482 ------equalizer type factory ------
+
+  const createEqualizer = ({name, variant, bands}) => { //8#482 ---- equalizer type factory ----
+    const gain = {defVal: 0, min: -24, max: 24, arrayIx: [0, bands - 1], unit: 'dB'}
+    const preset = {defVal: eqPresetNames[0][1], type: 'strings', subType: eqPresetNames}
+    const detune = {defVal: 0, min: -1200, max: 1200, arrayIx: [0, bands - 1], unit: 'cent', color: 120}
+    const Q = {defVal: 1, min: .01, max: 100, arrayIx: [0, bands - 1], subType: 'exp'}
+    
     const eqFx = {
       def: {
-        ...(variant === 'classic' ? {
-          preset: {defVal: eqPresetNames[0][1], type: 'strings', subType: eqPresetNames},
-          gain: {defVal: 0, min: -24, max: 24, arrayIx: [0, bands - 1], unit: 'dB'}
-        } : {
-          gain: {defVal: 0, min: -24, max: 24, arrayIx: [0, bands - 1], unit: 'dB'},
-          detune: {defVal: 0, min: -1200, max: 1200, arrayIx: [0, bands - 1], unit: 'cent', color: 120},
-          Q: {defVal: 1, min: .01, max: 100, arrayIx: [0, bands - 1], subType: 'exp'}
-        }),
+        ...(variant === 'classic' ? {preset, gain} : {gain, detune, Q}),
         multiGraph: {type: 'graph'}
       },
       midi: {arrays: variant === 'classic' ? 'gain' : 'gain,detune,Q'},
       name,
-      graphs: {}
-    }
-    const getColor = (huePt, sat, lite) => {
-      const hue = Math.round(huePt *  360)
-      const darkness = 40 - Math.abs(255 - hue)//: primitive correction for perceived lightness
-      if (darkness > 0) {
-        lite += (100 - lite) * darkness / 40 / 2  //: in the radius(40) of hue 255
+      graphs: {
+        multiGraph: getIncArray(0, bands - 1).map(ix => ({
+          graphType: 'freq',
+          filter: 'bandNode' + ix, // fx => fx.int.bandNodes[ix]
+          minDb: -26,
+          maxDb: 28,
+          diynamic: .8,
+          renderSet: {doClear: ix === 0, doGrid: ix === 0, doGraph: true},
+          phaseCurveColor: `hsla(${getHsp(ix / bands, 99, 75)}, .5)`,
+          magCurveColor: `hsl(${getHsp(ix / bands, 90, 55)})`
+        }))
       }
-      return `${hue}, ${sat}%, ${lite}%`
     }
-    eqFx.graphs.multiGraph = getIncArray(0, bands - 1).map(ix => ({
-      graphType: 'freq',
-      filter: 'bandNode' + ix,
-      minDb: -26,
-      maxDb: 28,
-      diynamic: .8,
-      renderSet: {doClear: ix === 0, doGrid: ix === 0, doGraph: true},
-      phaseCurveColor: `hsla(${getColor(ix / bands, 99, 75)}, .5)`,
-      magCurveColor: `hsl(${getColor(ix / bands, 90, 55)})`
-    }))
-    
-    eqFx.setValue = (fx, key, varr, {int} = fx, [ix = -1, value] = varr.map ? varr : []) => ({
-      preset: nop, //: fx.setValueArray!
-      gain: _ => ix !== -1 && fx.setAt(int.bandNodes[ix], 'gain', value),
-      detune: _ => ix !== -1 && fx.setAt(int.bandNodes[ix], 'detune', value),
-      Q: _ => ix !== -1 && (int.bandNodes[ix].Q.value = value)
+
+    eqFx.setArrayValue = (fx, key, [ix, value], {int} = fx) => ({
+      gain: _ => fx.setAt(int.bandNodes[ix], 'gain', value),
+      detune: _ => fx.setAt(int.bandNodes[ix], 'detune', value),
+      Q: _ => int.bandNodes[ix].Q.value = value
     }[key])
-    
+
+    eqFx.setValue = (fx, key, value, {int} = fx) => ({
+      preset: nop //: NYI
+    }[key])
+            
     const bandTable = {
       british4: {Q: 1, freqs: [80, 640, 2560, 8192]}, // 5120
       classic4: {Q: .5, freqs: [30, 240, 1920, 15360]},
       classic6: {Q: 1.2, freqs: [20, 80, 320, 1280, 5120, 15360]},
       classic10: {Q: 2.5, freqs: [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]}
     }
+
     eqFx.construct = (fx, pars, {int} = fx) => {
       int.bandNodes = []
       for (let i = 0; i < bands; i++) {
@@ -82,5 +73,13 @@ onWaapiReady.then(waCtx => {
   registerFxType('fx_eqb4', createEqualizer({name: 'Equalizer (British 4-band)', variant: 'british', bands: 4}))
 })
 ```
+
+The last four lines are the key: we call registerFxType four times with four names, but we pass each time a bit different Fx class returned by the createEqualizer function.
+
+### The definition object
+
+```JavaScript
+```
+
 
 
