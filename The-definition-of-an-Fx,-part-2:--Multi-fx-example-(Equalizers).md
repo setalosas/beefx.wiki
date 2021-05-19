@@ -78,8 +78,36 @@ The last four lines are the key: we call registerFxType four times with four nam
 
 ### The definition object
 
-```JavaScript
-```
+We populate the definition object according the variant parameter we got. That means we will have different band counts and also different parameters for the British one:
 
+```JavaScript
+ const createEqualizer = ({name, variant, bands}) => { //8#482 ---- equalizer type factory ----
+    const gain = {defVal: 0, min: -24, max: 24, arrayIx: [0, bands - 1], unit: 'dB'}
+    const preset = {defVal: eqPresetNames[0][1], type: 'strings', subType: eqPresetNames}
+    const detune = {defVal: 0, min: -1200, max: 1200, arrayIx: [0, bands - 1], unit: 'cent', color: 120}
+    const Q = {defVal: 1, min: .01, max: 100, arrayIx: [0, bands - 1], subType: 'exp'}
+    
+    const eqFx = {
+      def: {
+        ...(variant === 'classic' ? {preset, gain} : {gain, detune, Q}),
+        multiGraph: {type: 'graph'}
+      },
+      midi: {arrays: variant === 'classic' ? 'gain' : 'gain,detune,Q'},
+      name,
+      graphs: {
+        ...
+      }
+    }
+```
+Note that we have special state property types here: arrays.
+
+There are many cases when an effect or filter has an array of parameters. Coefficients for IIR filters, cosine & sine terms for wavetable or as in our case: frequencies for an equalizator. As we don't want to define a property for each element for the array, we use a shortcut: the `arrayIx: [0, n]` property in the state. 
+
+Note: under the hood there _will_ be state props called gain[0] etc. sreated. Lets have a look at the def object in DevTools:
+
+![](https://github.com/setalosas/beefx/blob/main/doc/eq.png)
+
+There are properties here that we definitely didn't define. However, when we register our Fx, BeeFX will 'compile' or transform it, at this point it will generate a stand-alone property for each array item.
+ 
 
 
