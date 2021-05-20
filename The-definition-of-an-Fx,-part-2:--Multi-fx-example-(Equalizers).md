@@ -109,7 +109,7 @@ Note: under the hood there _will_ be state props called gain[0] etc. created. Le
 
 ![](https://github.com/setalosas/beefx/blob/main/doc/defeq.png)
 
-There are properties here that we definitely didn't define. However, when we register our Fx, BeeFX compiles or transforms it, at this point - among other things - it will generate a stand-alone property for each array item. Also it adds a `skipUi: true` prop to the original array def state properties, so they won't be displayed on the ui.
+There are properties here that we definitely didn't define. However, when we register our Fx, BeeFX compiles or transforms it, and at this point - among other things - it will generate a stand-alone property for each array item. Also it adds a `skipUi: true` prop to the original array def state properties, so they won't be displayed on the ui.
 
 ### The setters
 
@@ -154,7 +154,7 @@ Before we define the constructor, we define a constant parameter object describi
 
 The constructor itself does nothing except creates the filter array for the equalizer and connects the array as a chain.
 
-> We use an array of 'peaking' biquad filters for the equalizer. Each one controls one band, so the 10-band equalizer has 10 biquad filters. The frequency parameter of the filters comes from the bandTable mentioned above, the Q and detune values are fixed except in the case of the British equalizer.
+> The topology of the equalizer is quite simple: we use an array of 'peaking' biquad filters. Each one controls one band, so the 10-band equalizer has 10 biquad filters. The frequency parameter of the filters comes from the bandTable mentioned above, the Q and detune values are fixed except in the case of the British equalizer.
 
 ### Graphs
 
