@@ -101,13 +101,66 @@ We populate the definition object according the variant parameter we got in the 
 ```
 Note that we have special state property types here: arrays.
 
+### State property arrays
+
 There are many cases when an effect or filter has an array of parameters. Coefficients for IIR filters, cosine & sine terms for wavetable or as in our case: frequencies for an equalizer. As we don't want to define a property for each element for the array, we use a shortcut: the `arrayIx: [0, n]` property in the state. 
 
-Note: under the hood there _will_ be state props called gain[0] etc. sreated. Lets have a look at the def object in DevTools:
+Note: under the hood there _will_ be state props called gain[0] etc. created. Lets have a look at the def object in DevTools:
 
 ![](https://github.com/setalosas/beefx/blob/main/doc/defeq.png)
 
-There are properties here that we definitely didn't define. However, when we register our Fx, BeeFX will 'compile' or transform it, at this point it will generate a stand-alone property for each array item.
+There are properties here that we definitely didn't define. However, when we register our Fx, BeeFX compiles or transforms it, at this point - among other things - it will generate a stand-alone property for each array item. Also it adds a `skipUi: true` prop to the original array def state properties, so they won't be displayed on the ui.
+
+### The setters
+
+```JavaScript
+   eqFx.setArrayValue = (fx, key, [ix, value], {int} = fx) => ({
+      gain: _ => fx.setAt(int.bandNodes[ix], 'gain', value),
+      detune: _ => fx.setAt(int.bandNodes[ix], 'detune', value),
+      Q: _ => int.bandNodes[ix].Q.value = value
+    }[key])
+
+    eqFx.setValue = (fx, key, value, {int} = fx) => ({
+      preset: nop //: NYI
+    }[key])
+```
+
+We use two different sets of setters: one for the arrays and one for the non-arrays. The reason for this is that we have an extra parameter in value, the index. We want to have one setter functions for the array elements, not a different one for each, so we need the index. Also we can now refer our filter as `int.bandNodes[ix]` because they are constructed as an array (see the next point).
+
+### Constructor
+
+Before we define the constructor, we define a constant parameter object describing the equalizer's band frequencies for each variant:
+
+```JavaScript
+    const bandTable = {
+      british4: {Q: 1, freqs: [80, 640, 2560, 8192]}, // 5120
+      classic4: {Q: .5, freqs: [30, 240, 1920, 15360]},
+      classic6: {Q: 1.2, freqs: [20, 80, 320, 1280, 5120, 15360]},
+      classic10: {Q: 2.5, freqs: [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]}
+    }
+
+    eqFx.construct = (fx, pars, {int} = fx) => {
+      int.bandNodes = []
+      for (let i = 0; i < bands; i++) {
+        const bandNode = waCtx.createBiquadFilter()
+        bandNode.frequency.value = bandTable[variant + bands].freqs[i] 
+        bandNode.type = 'peaking'
+        bandNode.Q.value = bandTable[variant + bands].Q
+        int['bandNode' + i] = int.bandNodes[i] = bandNode
+      }
+      connectArr(fx.start, ...int.bandNodes, fx.output)
+    }
+```
+
+The constructor itself does nothing except creates the filter array for the equalizer and connects the array as a chain.
+
+> We use an array of 'peaking' biquad filters for the equalizer. Each one controls one band, so the 10-band equalizer has 10 biquad filters. The frequency parameter of the filters comes from the bandTable mentioned above, the Q and detune values are fixed except in the case of the British equalizer.
+
+### Graphs
+
+As we have lots of biquad filters, visualizing the filter response means displaying the frequency response curve for _each_ filters.
+
+
  
 
 
